@@ -39,7 +39,18 @@
         min-height: 100vh;
       }
 
-      /* Thanh trên cùng tối giản */
+      /* Ẩn toàn bộ công cụ chỉnh sửa khi không phải chế độ chủ shop */
+      body:not(.admin-mode) .admin-only {
+        display: none !important;
+      }
+      body:not(.admin-mode) .avatar-wrap {
+        cursor: default;
+      }
+      body:not(.admin-mode) .card {
+        cursor: default;
+      }
+
+      /* Thanh trên cùng */
       .topbar {
         position: sticky;
         top: 0;
@@ -56,6 +67,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 12px;
+        flex-wrap: wrap;
       }
       .brand {
         display: flex;
@@ -76,6 +88,7 @@
         display: flex;
         align-items: center;
         gap: 8px;
+        flex-wrap: wrap;
       }
 
       .btn {
@@ -293,7 +306,7 @@
         border-color: var(--accent);
       }
 
-      /* Lưới 3 cột thoáng mắt kiểu Lookbook */
+      /* Lưới 3 cột */
       .grid {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
@@ -518,14 +531,15 @@
           <span class="brand-dot"></span>
           <span id="topName">PHÙ AUTHENTIC</span>
           <button
-            class="icon-btn"
+            class="icon-btn admin-only"
             id="editProfileTopBtn"
             title="Sửa thông tin shop"
           >
             ✏️
           </button>
         </div>
-        <div class="top-actions">
+        <div class="top-actions admin-only">
+          <button class="btn btn-soft" id="exitAdminBtn">Thoát</button>
           <button class="btn btn-soft" id="copyConfigBtn">
             Sao chép cấu hình JS
           </button>
@@ -537,14 +551,10 @@
     <main class="container">
       <section class="shop-card">
         <div class="shop-left">
-          <div
-            class="avatar-wrap"
-            id="avatarWrap"
-            title="Bấm để đổi ảnh đại diện"
-          >
+          <div class="avatar-wrap" id="avatarWrap" title="Ảnh đại diện shop">
             <img id="avatarImg" src="" alt="Avatar" style="display: none" />
             <span id="avatarFallback">Ảnh<br />Shop</span>
-            <div class="avatar-tip">Đổi ảnh</div>
+            <div class="avatar-tip admin-only">Đổi ảnh</div>
           </div>
           <input type="file" id="avatarFile" accept="image/*" hidden />
 
@@ -552,7 +562,7 @@
             <div class="handle-row">
               <h1 id="handleName">phu.authentic</h1>
               <button
-                class="icon-btn"
+                class="icon-btn admin-only"
                 id="editProfileBtn"
                 title="Sửa tên, thông số & dòng giới thiệu"
               >
@@ -754,6 +764,27 @@
       </form>
     </div>
 
+    <!-- Nút ổ khóa mở chế độ chủ shop -->
+    <button
+      id="adminToggleBtn"
+      title="Chủ shop"
+      style="
+        position: fixed;
+        bottom: 14px;
+        right: 14px;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 1px solid #c5e1ca;
+        background: rgba(252, 255, 252, 0.9);
+        cursor: pointer;
+        font-size: 0.95rem;
+        z-index: 50;
+      "
+    >
+      🔒
+    </button>
+
     <div class="toast" id="toast"></div>
 
     <script>
@@ -817,16 +848,40 @@
       ];
       // ==============================================================================
 
+      const ADMIN_PASS = "1234"; // Đổi mật khẩu chủ shop của bạn ở đây
       const CAT_LABEL = { collab: "Collab", "de-cao": "Đế cao", echo: "Echo" };
+
+      let isAdmin = sessionStorage.getItem("phu_admin") === "1";
+      document.body.classList.toggle("admin-mode", isAdmin);
+
+      const adminToggleBtn = document.getElementById("adminToggleBtn");
+      adminToggleBtn.textContent = isAdmin ? "🔓" : "🔒";
+      adminToggleBtn.onclick = () => {
+        if (isAdmin) {
+          sessionStorage.removeItem("phu_admin");
+          location.reload();
+          return;
+        }
+        const pass = prompt("Nhập mật khẩu chủ shop:");
+        if (pass === ADMIN_PASS) {
+          sessionStorage.setItem("phu_admin", "1");
+          location.reload();
+        } else if (pass !== null) {
+          toast("Sai mật khẩu!");
+        }
+      };
 
       let store = {
         ...DEFAULT_STORE,
-        ...(JSON.parse(localStorage.getItem("phu_boutique_store") || "null") ||
-          {}),
+        ...(isAdmin
+          ? JSON.parse(localStorage.getItem("phu_boutique_store") || "null") ||
+            {}
+          : {}),
       };
-      let products =
-        JSON.parse(localStorage.getItem("phu_boutique_products") || "null") ||
-        DEFAULT_PRODUCTS;
+      let products = isAdmin
+        ? JSON.parse(localStorage.getItem("phu_boutique_products") || "null") ||
+          DEFAULT_PRODUCTS
+        : DEFAULT_PRODUCTS;
       let tempUploadedImage = "";
 
       const fmt = (n) => Number(n || 0).toLocaleString("vi-VN") + "đ";
@@ -894,12 +949,12 @@
         const cardsHtml = list
           .map(
             (p) => `
-        <article class="card" onclick="openEdit('${p.id}')">
+        <article class="card" ${isAdmin ? `onclick="openEdit('${p.id}')"` : ""}>
           <div class="thumb">
             <img src="${p.image}" alt="${p.name}"
               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
             <div class="thumb-placeholder" style="display:none;">
-              Bấm để thêm/đổi ảnh<br/><code>${p.image || "chưa có ảnh"}</code>
+              ${isAdmin ? `Bấm để thêm/đổi ảnh<br/><code>${p.image || "chưa có ảnh"}</code>` : "Đang cập nhật ảnh"}
             </div>
             <span class="badge">${CAT_LABEL[p.category] || p.category}</span>
           </div>
@@ -912,12 +967,14 @@
           )
           .join("");
 
-        const addCard = `
+        const addCard = isAdmin
+          ? `
         <button type="button" class="card add-card" onclick="openAdd()">
           <span style="font-size:1.8rem;">＋</span>
           <span>Thêm ảnh / mẫu mới</span>
         </button>
-      `;
+      `
+          : "";
 
         grid.innerHTML = cardsHtml + addCard;
       }
@@ -933,6 +990,7 @@
       }
 
       function openProfileEdit() {
+        if (!isAdmin) return;
         document.getElementById("inStoreName").value = store.name;
         document.getElementById("inHandle").value = store.handle;
         document.getElementById("inStat1Text").value = store.stat1Text;
@@ -948,6 +1006,7 @@
       }
 
       window.openAdd = () => {
+        if (!isAdmin) return;
         const page = getPage();
         tempUploadedImage = "";
         document.getElementById("modalTitle").textContent =
@@ -965,6 +1024,7 @@
       };
 
       window.openEdit = (id) => {
+        if (!isAdmin) return;
         const p = products.find((x) => x.id === id);
         if (!p) return;
         tempUploadedImage = "";
@@ -978,6 +1038,11 @@
         document.getElementById("deleteBtn").style.display = "inline-flex";
         overlay.classList.add("open");
         modal.classList.add("open");
+      };
+
+      document.getElementById("exitAdminBtn").onclick = () => {
+        sessionStorage.removeItem("phu_admin");
+        location.reload();
       };
 
       document.getElementById("openAddBtn").onclick = openAdd;
@@ -1066,8 +1131,10 @@
         toast("Đã xóa mẫu");
       };
 
-      document.getElementById("avatarWrap").onclick = () =>
+      document.getElementById("avatarWrap").onclick = () => {
+        if (!isAdmin) return;
         document.getElementById("avatarFile").click();
+      };
       document.getElementById("avatarFile").onchange = (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -1099,3 +1166,4 @@
     </script>
   </body>
 </html>
+
