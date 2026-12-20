@@ -1,0 +1,1101 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PHÙ AUTHENTIC</title>
+    <style>
+      :root {
+        --bg: #e7f4ea;
+        --bg-gradient: radial-gradient(
+          circle at top left,
+          #f1faf3 0%,
+          #e1f2e5 55%,
+          #d6ebdc 100%
+        );
+        --surface: #fcfffc;
+        --surface-soft: #f0f8f1;
+        --border: #c5e1ca;
+        --text: #1b3323;
+        --muted: #52735b;
+        --accent: #46835e;
+        --accent-hover: #36694a;
+        --accent-soft: #d9eee0;
+        --danger: #b84a42;
+        --shadow: 0 10px 28px rgba(27, 51, 35, 0.06);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg-gradient);
+        color: var(--text);
+        min-height: 100vh;
+      }
+
+      /* Thanh trên cùng tối giản */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(235, 246, 238, 0.88);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+      .topbar-inner {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 800;
+        font-size: 1rem;
+        letter-spacing: 0.06em;
+      }
+      .brand-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--accent);
+        display: inline-block;
+      }
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn {
+        border: none;
+        border-radius: 12px;
+        padding: 9px 14px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #fff;
+      }
+      .btn-primary:hover {
+        background: var(--accent-hover);
+      }
+      .btn-soft {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      .btn-soft:hover {
+        background: var(--surface-soft);
+      }
+      .btn-danger {
+        background: transparent;
+        color: var(--danger);
+        border: 1px solid #e7c2bf;
+      }
+      .icon-btn {
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        font-size: 0.92rem;
+        padding: 4px 7px;
+        border-radius: 8px;
+        transition: 0.2s;
+      }
+      .icon-btn:hover {
+        background: rgba(70, 131, 94, 0.14);
+      }
+
+      .container {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 24px 20px 64px;
+      }
+
+      /* Thẻ giới thiệu shop kiểu Boutique 2 cột */
+      .shop-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 22px 24px;
+        box-shadow: var(--shadow);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 24px;
+      }
+      .shop-left {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex: 1;
+        min-width: 0;
+      }
+      .avatar-wrap {
+        position: relative;
+        width: 92px;
+        height: 92px;
+        flex-shrink: 0;
+        border-radius: 22px;
+        border: 2px solid var(--border);
+        background: var(--surface-soft);
+        overflow: hidden;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--muted);
+      }
+      .avatar-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .avatar-tip {
+        position: absolute;
+        bottom: 0;
+        inset-inline: 0;
+        background: rgba(27, 51, 35, 0.68);
+        color: #fff;
+        font-size: 0.66rem;
+        padding: 3px 0;
+      }
+
+      .shop-meta {
+        min-width: 0;
+      }
+      .handle-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 4px;
+        flex-wrap: wrap;
+      }
+      .shop-meta h1 {
+        font-size: 1.4rem;
+        letter-spacing: -0.01em;
+      }
+      .bio {
+        font-size: 0.92rem;
+        color: var(--muted);
+        margin-bottom: 10px;
+        line-height: 1.4;
+      }
+      .stat-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chip {
+        background: var(--surface-soft);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .chip strong {
+        color: var(--text);
+      }
+
+      .shop-right {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        min-width: 180px;
+      }
+      .shop-right .btn {
+        width: 100%;
+        padding: 11px 16px;
+        border-radius: 14px;
+        font-size: 0.9rem;
+      }
+
+      /* Thanh tab gạch chân + ô tìm kiếm */
+      .filter-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        border-bottom: 1.5px solid var(--border);
+        margin-bottom: 22px;
+        padding-bottom: 2px;
+      }
+      .tabs {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        overflow-x: auto;
+      }
+      .tab {
+        position: relative;
+        padding: 10px 2px 12px;
+        font-size: 0.94rem;
+        font-weight: 600;
+        color: var(--muted);
+        text-decoration: none;
+        white-space: nowrap;
+        transition: 0.2s;
+      }
+      .tab:hover {
+        color: var(--text);
+      }
+      .tab.active {
+        color: var(--accent-hover);
+        font-weight: 700;
+      }
+      .tab.active::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -2px;
+        height: 3px;
+        border-radius: 3px 3px 0 0;
+        background: var(--accent);
+      }
+      .search-box {
+        margin-bottom: 8px;
+        padding: 8px 13px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 0.86rem;
+        width: 210px;
+        outline: none;
+      }
+      .search-box:focus {
+        border-color: var(--accent);
+      }
+
+      /* Lưới 3 cột thoáng mắt kiểu Lookbook */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+      @media (max-width: 860px) {
+        .shop-card {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .shop-right {
+          flex-direction: row;
+          min-width: 0;
+        }
+        .grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 14px;
+        }
+      }
+      @media (max-width: 560px) {
+        .shop-left {
+          flex-direction: column;
+          text-align: center;
+        }
+        .handle-row,
+        .stat-chips {
+          justify-content: center;
+        }
+        .search-box {
+          width: 100%;
+        }
+        .grid {
+          grid-template-columns: 1fr 1fr;
+          gap: 10px;
+        }
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 10px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        cursor: pointer;
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+      .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 30px rgba(27, 51, 35, 0.1);
+      }
+
+      .thumb {
+        position: relative;
+        aspect-ratio: 4 / 3;
+        border-radius: 14px;
+        background: var(--surface-soft);
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .thumb-placeholder {
+        padding: 12px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.78rem;
+        line-height: 1.45;
+      }
+      .badge {
+        position: absolute;
+        bottom: 8px;
+        left: 8px;
+        background: rgba(252, 255, 252, 0.92);
+        color: var(--accent-hover);
+        border: 1px solid var(--border);
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+      }
+
+      .card-info {
+        padding: 2px 4px 4px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .card-title {
+        font-size: 0.94rem;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .card-price {
+        background: var(--accent-soft);
+        color: var(--accent-hover);
+        font-size: 0.82rem;
+        font-weight: 800;
+        padding: 4px 10px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+
+      .add-card {
+        border: 2px dashed var(--accent);
+        background: rgba(252, 255, 252, 0.55);
+        align-items: center;
+        justify-content: center;
+        min-height: 230px;
+        color: var(--accent-hover);
+        font-weight: 700;
+        text-align: center;
+        box-shadow: none;
+      }
+      .add-card:hover {
+        background: var(--surface-soft);
+      }
+
+      /* Modal */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(27, 51, 35, 0.35);
+        display: none;
+        z-index: 60;
+      }
+      .overlay.open {
+        display: block;
+      }
+      .modal {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: min(440px, calc(100vw - 28px));
+        max-height: 90vh;
+        overflow-y: auto;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        box-shadow: 0 22px 50px rgba(27, 51, 35, 0.18);
+        z-index: 70;
+        display: none;
+      }
+      .modal.open {
+        display: block;
+      }
+      .modal-head {
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: sticky;
+        top: 0;
+        background: var(--surface);
+      }
+      .modal-body {
+        padding: 16px 18px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+      }
+      .field-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .field label {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+      .field input,
+      .field select {
+        width: 100%;
+        padding: 9px 11px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #fff;
+        color: var(--text);
+        font-size: 0.92rem;
+      }
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--text);
+        color: #fff;
+        padding: 9px 18px;
+        border-radius: 999px;
+        font-size: 0.86rem;
+        opacity: 0;
+        pointer-events: none;
+        transition: 0.25s;
+        z-index: 90;
+      }
+      .toast.show {
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span id="topName">PHÙ AUTHENTIC</span>
+          <button
+            class="icon-btn"
+            id="editProfileTopBtn"
+            title="Sửa thông tin shop"
+          >
+            ✏️
+          </button>
+        </div>
+        <div class="top-actions">
+          <button class="btn btn-soft" id="copyConfigBtn">
+            Sao chép cấu hình JS
+          </button>
+          <button class="btn btn-primary" id="openAddBtn">+ Thêm mẫu</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="shop-card">
+        <div class="shop-left">
+          <div
+            class="avatar-wrap"
+            id="avatarWrap"
+            title="Bấm để đổi ảnh đại diện"
+          >
+            <img id="avatarImg" src="" alt="Avatar" style="display: none" />
+            <span id="avatarFallback">Ảnh<br />Shop</span>
+            <div class="avatar-tip">Đổi ảnh</div>
+          </div>
+          <input type="file" id="avatarFile" accept="image/*" hidden />
+
+          <div class="shop-meta">
+            <div class="handle-row">
+              <h1 id="handleName">phu.authentic</h1>
+              <button
+                class="icon-btn"
+                id="editProfileBtn"
+                title="Sửa tên, thông số & dòng giới thiệu"
+              >
+                ✏️
+              </button>
+            </div>
+            <p class="bio" id="bioText">Chuyên Crocs Collab, Đế cao, Echo.</p>
+            <div class="stat-chips">
+              <div class="chip">
+                <strong id="countLabel">0</strong>
+                <span id="stat1Text">mẫu giày</span>
+              </div>
+              <div class="chip">
+                <strong id="stat2Bold">100%</strong>
+                <span id="stat2Text">Authentic</span>
+              </div>
+              <div class="chip">
+                <strong id="stat3Bold">Sẵn</strong>
+                <span id="stat3Text">Toàn quốc</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="shop-right">
+          <a
+            class="btn btn-primary"
+            id="zaloLink"
+            href="https://zalo.me/"
+            target="_blank"
+            rel="noopener"
+            >Zalo</a
+          >
+          <a
+            class="btn btn-soft"
+            id="igLink"
+            href="https://instagram.com/"
+            target="_blank"
+            rel="noopener"
+            >Instagram</a
+          >
+        </div>
+      </section>
+
+      <div class="filter-bar">
+        <nav class="tabs" id="tabNav">
+          <a href="#all" class="tab" data-page="all">Tất cả</a>
+          <a href="#collab" class="tab" data-page="collab">Collab</a>
+          <a href="#de-cao" class="tab" data-page="de-cao">Đế cao</a>
+          <a href="#echo" class="tab" data-page="echo">Echo</a>
+        </nav>
+        <input
+          type="search"
+          class="search-box"
+          id="searchInput"
+          placeholder="Tìm tên mẫu..."
+        />
+      </div>
+
+      <section class="grid" id="grid"></section>
+    </main>
+
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Modal thêm / sửa sản phẩm -->
+    <div class="modal" id="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Thêm mẫu mới</h3>
+        <button class="icon-btn" id="closeModalBtn">✕</button>
+      </div>
+      <form class="modal-body" id="prodForm">
+        <input type="hidden" id="prodId" />
+        <div class="field">
+          <label>Tên sản phẩm</label>
+          <input
+            type="text"
+            id="prodName"
+            required
+            placeholder="VD: Crocs Echo Clog"
+          />
+        </div>
+        <div class="field">
+          <label>Giá (VNĐ)</label>
+          <input
+            type="number"
+            id="prodPrice"
+            required
+            min="0"
+            step="1000"
+            placeholder="1550000"
+          />
+        </div>
+        <div class="field">
+          <label>Mục (trang riêng)</label>
+          <select id="prodCat">
+            <option value="collab">Collab</option>
+            <option value="de-cao">Đế cao</option>
+            <option value="echo">Echo</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Chọn ảnh từ máy (xem trước ngay)</label>
+          <input type="file" id="prodFile" accept="image/*" />
+        </div>
+        <div class="field">
+          <label>Hoặc đường dẫn ảnh (VD: images/collab-1.jpg)</label>
+          <input type="text" id="prodImage" placeholder="images/collab-1.jpg" />
+        </div>
+        <div
+          style="
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 4px;
+          "
+        >
+          <button
+            type="button"
+            class="btn btn-danger"
+            id="deleteBtn"
+            style="margin-right: auto; display: none"
+          >
+            Xóa
+          </button>
+          <button type="button" class="btn btn-soft" id="cancelBtn">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Modal sửa thông tin Profile -->
+    <div class="modal" id="profileModal">
+      <div class="modal-head">
+        <h3>Sửa thông tin shop</h3>
+        <button class="icon-btn" id="closeProfileBtn">✕</button>
+      </div>
+      <form class="modal-body" id="profileForm">
+        <div class="field">
+          <label>Tên cửa hàng (thanh trên cùng)</label>
+          <input type="text" id="inStoreName" required />
+        </div>
+        <div class="field">
+          <label>Tên hiển thị</label>
+          <input type="text" id="inHandle" required />
+        </div>
+        <div class="field">
+          <label>Chữ sau số lượng mẫu (VD: mẫu giày / mẫu dép)</label>
+          <input type="text" id="inStat1Text" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Nhãn 2 (chữ đậm)</label>
+            <input type="text" id="inStat2Bold" />
+          </div>
+          <div class="field">
+            <label>Nhãn 2 (chữ thường)</label>
+            <input type="text" id="inStat2Text" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Nhãn 3 (chữ đậm)</label>
+            <input type="text" id="inStat3Bold" />
+          </div>
+          <div class="field">
+            <label>Nhãn 3 (chữ thường)</label>
+            <input type="text" id="inStat3Text" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Dòng mô tả</label>
+          <input type="text" id="inBio" />
+        </div>
+        <div class="field">
+          <label>Link Zalo</label>
+          <input type="text" id="inZalo" placeholder="https://zalo.me/..." />
+        </div>
+        <div class="field">
+          <label>Link Instagram</label>
+          <input
+            type="text"
+            id="inIg"
+            placeholder="https://instagram.com/..."
+          />
+        </div>
+        <div
+          style="
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 4px;
+          "
+        >
+          <button type="button" class="btn btn-soft" id="cancelProfileBtn">
+            Hủy
+          </button>
+          <button type="submit" class="btn btn-primary">Lưu thông tin</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      // ====== DÁN CẤU HÌNH JS ĐÃ SAO CHÉP VÀO ĐÂY ĐỂ CỐ ĐỊNH TRÊN GITHUB PAGES ======
+      const DEFAULT_STORE = {
+        name: "PHÙ AUTHENTIC",
+        handle: "phu.authentic",
+        stat1Text: "mẫu giày",
+        stat2Bold: "100%",
+        stat2Text: "Authentic",
+        stat3Bold: "Sẵn",
+        stat3Text: "Toàn quốc",
+        bio: "Chuyên Crocs Collab, Đế cao, Echo.",
+        avatar: "images/avatar.jpg",
+        zalo: "https://zalo.me/",
+        instagram: "https://instagram.com/",
+      };
+      const DEFAULT_PRODUCTS = [
+        {
+          id: "p1",
+          name: "Crocs Collab 01",
+          price: 1850000,
+          category: "collab",
+          image: "images/collab-1.jpg",
+        },
+        {
+          id: "p2",
+          name: "Crocs Collab 02",
+          price: 2150000,
+          category: "collab",
+          image: "images/collab-2.jpg",
+        },
+        {
+          id: "p3",
+          name: "Crocs Đế Cao 01",
+          price: 1450000,
+          category: "de-cao",
+          image: "images/de-cao-1.jpg",
+        },
+        {
+          id: "p4",
+          name: "Crocs Đế Cao 02",
+          price: 1750000,
+          category: "de-cao",
+          image: "images/de-cao-2.jpg",
+        },
+        {
+          id: "p5",
+          name: "Crocs Echo 01",
+          price: 1550000,
+          category: "echo",
+          image: "images/echo-1.jpg",
+        },
+        {
+          id: "p6",
+          name: "Crocs Echo 02",
+          price: 1150000,
+          category: "echo",
+          image: "images/echo-2.jpg",
+        },
+      ];
+      // ==============================================================================
+
+      const CAT_LABEL = { collab: "Collab", "de-cao": "Đế cao", echo: "Echo" };
+
+      let store = {
+        ...DEFAULT_STORE,
+        ...(JSON.parse(localStorage.getItem("phu_boutique_store") || "null") ||
+          {}),
+      };
+      let products =
+        JSON.parse(localStorage.getItem("phu_boutique_products") || "null") ||
+        DEFAULT_PRODUCTS;
+      let tempUploadedImage = "";
+
+      const fmt = (n) => Number(n || 0).toLocaleString("vi-VN") + "đ";
+      const getPage = () => {
+        const h = location.hash.replace("#", "").trim();
+        return ["all", "collab", "de-cao", "echo"].includes(h) ? h : "all";
+      };
+
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function renderProfile() {
+        document.title = store.name;
+        document.getElementById("topName").textContent = store.name;
+        document.getElementById("handleName").textContent = store.handle;
+        document.getElementById("countLabel").textContent = products.length;
+        document.getElementById("stat1Text").textContent = store.stat1Text;
+        document.getElementById("stat2Bold").textContent = store.stat2Bold;
+        document.getElementById("stat2Text").textContent = store.stat2Text;
+        document.getElementById("stat3Bold").textContent = store.stat3Bold;
+        document.getElementById("stat3Text").textContent = store.stat3Text;
+        document.getElementById("bioText").textContent = store.bio;
+        document.getElementById("zaloLink").href = store.zalo;
+        document.getElementById("igLink").href = store.instagram;
+
+        const img = document.getElementById("avatarImg");
+        const fb = document.getElementById("avatarFallback");
+        if (store.avatar) {
+          img.src = store.avatar;
+          img.style.display = "block";
+          fb.style.display = "none";
+          img.onerror = () => {
+            img.style.display = "none";
+            fb.style.display = "block";
+          };
+        } else {
+          img.style.display = "none";
+          fb.style.display = "block";
+        }
+      }
+
+      function renderGrid() {
+        const page = getPage();
+        const keyword = (document.getElementById("searchInput").value || "")
+          .trim()
+          .toLowerCase();
+
+        document.querySelectorAll("#tabNav .tab").forEach((a) => {
+          a.classList.toggle("active", a.dataset.page === page);
+        });
+
+        const list = products.filter((p) => {
+          const matchPage = page === "all" || p.category === page;
+          const matchText = !keyword || p.name.toLowerCase().includes(keyword);
+          return matchPage && matchText;
+        });
+
+        const grid = document.getElementById("grid");
+
+        const cardsHtml = list
+          .map(
+            (p) => `
+        <article class="card" onclick="openEdit('${p.id}')">
+          <div class="thumb">
+            <img src="${p.image}" alt="${p.name}"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <div class="thumb-placeholder" style="display:none;">
+              Bấm để thêm/đổi ảnh<br/><code>${p.image || "chưa có ảnh"}</code>
+            </div>
+            <span class="badge">${CAT_LABEL[p.category] || p.category}</span>
+          </div>
+          <div class="card-info">
+            <div class="card-title">${p.name}</div>
+            <div class="card-price">${fmt(p.price)}</div>
+          </div>
+        </article>
+      `,
+          )
+          .join("");
+
+        const addCard = `
+        <button type="button" class="card add-card" onclick="openAdd()">
+          <span style="font-size:1.8rem;">＋</span>
+          <span>Thêm ảnh / mẫu mới</span>
+        </button>
+      `;
+
+        grid.innerHTML = cardsHtml + addCard;
+      }
+
+      const overlay = document.getElementById("overlay");
+      const modal = document.getElementById("modal");
+      const profileModal = document.getElementById("profileModal");
+
+      function closeAllModals() {
+        overlay.classList.remove("open");
+        modal.classList.remove("open");
+        profileModal.classList.remove("open");
+      }
+
+      function openProfileEdit() {
+        document.getElementById("inStoreName").value = store.name;
+        document.getElementById("inHandle").value = store.handle;
+        document.getElementById("inStat1Text").value = store.stat1Text;
+        document.getElementById("inStat2Bold").value = store.stat2Bold;
+        document.getElementById("inStat2Text").value = store.stat2Text;
+        document.getElementById("inStat3Bold").value = store.stat3Bold;
+        document.getElementById("inStat3Text").value = store.stat3Text;
+        document.getElementById("inBio").value = store.bio;
+        document.getElementById("inZalo").value = store.zalo;
+        document.getElementById("inIg").value = store.instagram;
+        overlay.classList.add("open");
+        profileModal.classList.add("open");
+      }
+
+      window.openAdd = () => {
+        const page = getPage();
+        tempUploadedImage = "";
+        document.getElementById("modalTitle").textContent =
+          "Thêm ảnh / mẫu mới";
+        document.getElementById("prodId").value = "";
+        document.getElementById("prodName").value = "";
+        document.getElementById("prodPrice").value = "";
+        document.getElementById("prodCat").value =
+          page === "all" ? "collab" : page;
+        document.getElementById("prodFile").value = "";
+        document.getElementById("prodImage").value = "images/";
+        document.getElementById("deleteBtn").style.display = "none";
+        overlay.classList.add("open");
+        modal.classList.add("open");
+      };
+
+      window.openEdit = (id) => {
+        const p = products.find((x) => x.id === id);
+        if (!p) return;
+        tempUploadedImage = "";
+        document.getElementById("modalTitle").textContent = "Chỉnh sửa mẫu";
+        document.getElementById("prodId").value = p.id;
+        document.getElementById("prodName").value = p.name;
+        document.getElementById("prodPrice").value = p.price;
+        document.getElementById("prodCat").value = p.category;
+        document.getElementById("prodFile").value = "";
+        document.getElementById("prodImage").value = p.image;
+        document.getElementById("deleteBtn").style.display = "inline-flex";
+        overlay.classList.add("open");
+        modal.classList.add("open");
+      };
+
+      document.getElementById("openAddBtn").onclick = openAdd;
+      document.getElementById("editProfileBtn").onclick = openProfileEdit;
+      document.getElementById("editProfileTopBtn").onclick = openProfileEdit;
+      document.getElementById("closeModalBtn").onclick = closeAllModals;
+      document.getElementById("cancelBtn").onclick = closeAllModals;
+      document.getElementById("closeProfileBtn").onclick = closeAllModals;
+      document.getElementById("cancelProfileBtn").onclick = closeAllModals;
+      overlay.onclick = closeAllModals;
+      document.getElementById("searchInput").oninput = renderGrid;
+
+      document.getElementById("profileForm").onsubmit = (e) => {
+        e.preventDefault();
+        store = {
+          ...store,
+          name: document.getElementById("inStoreName").value.trim(),
+          handle: document.getElementById("inHandle").value.trim(),
+          stat1Text: document.getElementById("inStat1Text").value.trim(),
+          stat2Bold: document.getElementById("inStat2Bold").value.trim(),
+          stat2Text: document.getElementById("inStat2Text").value.trim(),
+          stat3Bold: document.getElementById("inStat3Bold").value.trim(),
+          stat3Text: document.getElementById("inStat3Text").value.trim(),
+          bio: document.getElementById("inBio").value.trim(),
+          zalo:
+            document.getElementById("inZalo").value.trim() ||
+            "https://zalo.me/",
+          instagram:
+            document.getElementById("inIg").value.trim() ||
+            "https://instagram.com/",
+        };
+        localStorage.setItem("phu_boutique_store", JSON.stringify(store));
+        renderProfile();
+        closeAllModals();
+        toast("Đã lưu thông tin shop");
+      };
+
+      document.getElementById("prodFile").onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          tempUploadedImage = reader.result;
+          document.getElementById("prodImage").value = "images/" + file.name;
+        };
+        reader.readAsDataURL(file);
+      };
+
+      document.getElementById("prodForm").onsubmit = (e) => {
+        e.preventDefault();
+        const id = document.getElementById("prodId").value;
+        const chosenImg =
+          tempUploadedImage ||
+          document.getElementById("prodImage").value.trim();
+        const item = {
+          id: id || "p" + Date.now(),
+          name: document.getElementById("prodName").value.trim(),
+          price: Number(document.getElementById("prodPrice").value) || 0,
+          category: document.getElementById("prodCat").value,
+          image: chosenImg,
+        };
+        if (id) products = products.map((p) => (p.id === id ? item : p));
+        else products.push(item);
+
+        try {
+          localStorage.setItem(
+            "phu_boutique_products",
+            JSON.stringify(products),
+          );
+        } catch {
+          toast("Ảnh quá nặng để lưu tạm trên trình duyệt!");
+        }
+        renderProfile();
+        renderGrid();
+        closeAllModals();
+        toast("Đã lưu mẫu sản phẩm");
+      };
+
+      document.getElementById("deleteBtn").onclick = () => {
+        const id = document.getElementById("prodId").value;
+        products = products.filter((p) => p.id !== id);
+        localStorage.setItem("phu_boutique_products", JSON.stringify(products));
+        renderProfile();
+        renderGrid();
+        closeAllModals();
+        toast("Đã xóa mẫu");
+      };
+
+      document.getElementById("avatarWrap").onclick = () =>
+        document.getElementById("avatarFile").click();
+      document.getElementById("avatarFile").onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          store.avatar = reader.result;
+          try {
+            localStorage.setItem("phu_boutique_store", JSON.stringify(store));
+          } catch {}
+          renderProfile();
+          toast("Đã đổi ảnh đại diện");
+        };
+        reader.readAsDataURL(file);
+      };
+
+      document.getElementById("copyConfigBtn").onclick = async () => {
+        const snippet = `const DEFAULT_STORE = ${JSON.stringify(store, null, 2)};\nconst DEFAULT_PRODUCTS = ${JSON.stringify(products, null, 2)};`;
+        try {
+          await navigator.clipboard.writeText(snippet);
+          toast("Đã sao chép cấu hình JS!");
+        } catch {
+          prompt("Copy đoạn cấu hình:", snippet);
+        }
+      };
+
+      window.addEventListener("hashchange", renderGrid);
+      renderProfile();
+      renderGrid();
+    </script>
+  </body>
+</html>
