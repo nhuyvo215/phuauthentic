@@ -689,13 +689,46 @@
     </form>
   </div>
 
+
+  <!-- Đăng nhập chủ shop bằng Supabase Auth -->
+  <div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="modal-head">
+      <h3 id="loginTitle">Đăng nhập chủ shop</h3>
+      <button class="icon-btn" id="closeLoginBtn" type="button" aria-label="Đóng">✕</button>
+    </div>
+    <form class="modal-body" id="loginForm">
+      <p style="margin:0;color:var(--muted);font-size:.88rem;">Đăng nhập bằng email và mật khẩu đã tạo trong Supabase.</p>
+      <div class="field">
+        <label for="loginEmail">Email</label>
+        <input type="email" id="loginEmail" autocomplete="username" required placeholder="Email chủ shop" />
+      </div>
+      <div class="field">
+        <label for="loginPassword">Mật khẩu</label>
+        <input type="password" id="loginPassword" autocomplete="current-password" required placeholder="Mật khẩu Supabase" />
+      </div>
+      <p id="loginError" role="alert" style="display:none;color:#b42318;font-size:.84rem;margin:0;"></p>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">
+        <button type="button" class="btn btn-soft" id="cancelLoginBtn">Hủy</button>
+        <button type="submit" class="btn btn-primary" id="loginSubmitBtn">Đăng nhập</button>
+      </div>
+    </form>
+  </div>
+
   <!-- Nút ổ khóa mở chế độ chủ shop -->
   <button id="adminToggleBtn" title="Chủ shop" style="position:fixed; bottom:14px; right:14px; width:36px; height:36px; border-radius:50%; border:1px solid #c5e1ca; background:rgba(252,255,252,0.9); cursor:pointer; font-size:0.95rem; z-index:50;">🔒</button>
 
   <div class="toast" id="toast"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // ====== DÁN CẤU HÌNH JS ĐÃ SAO CHÉP VÀO ĐÂY ĐỂ CỐ ĐỊNH TRÊN GITHUB PAGES ======
+    // Supabase Project config. Publishable key is designed for browser use.
+    const SUPABASE_URL = "https://lgzipukjouzhcoctwqzd.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zgec2Q3vdVqhWLWdhDL4iw_HZzvbGoF";
+    const OWNER_USER_ID = "b030b0c8-79b6-4478-a452-05703d110f1d";
+    const IMAGE_BUCKET = "product-images";
+    const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
     const DEFAULT_STORE = {
       name: "PHÙ AUTHENTIC",
       handle: "phu.authentic",
@@ -717,39 +750,15 @@
       { id: "p5", name: "Crocs Echo 01", price: 1550000, category: "echo", image: "images/echo-1.jpg", fit: "cover", pos: "center", zoom: 100 },
       { id: "p6", name: "Crocs Echo 02", price: 1150000, category: "echo", image: "images/echo-2.jpg", fit: "cover", pos: "center", zoom: 100 }
     ];
-    // ==============================================================================
-
-    const ADMIN_PASS = "1234"; // Đổi mật khẩu chủ shop của bạn ở đây
     const CAT_LABEL = { collab: "Collab", "de-cao": "Đế cao", echo: "Echo" };
 
-    let isAdmin = sessionStorage.getItem("phu_admin") === "1";
-    document.body.classList.toggle("admin-mode", isAdmin);
-
-    const adminToggleBtn = document.getElementById("adminToggleBtn");
-    adminToggleBtn.textContent = isAdmin ? "🔓" : "🔒";
-    adminToggleBtn.onclick = () => {
-      if (isAdmin) {
-        sessionStorage.removeItem("phu_admin");
-        location.reload();
-        return;
-      }
-      const pass = prompt("Nhập mật khẩu chủ shop:");
-      if (pass === ADMIN_PASS) {
-        sessionStorage.setItem("phu_admin", "1");
-        location.reload();
-      } else if (pass !== null) {
-        toast("Sai mật khẩu!");
-      }
-    };
-
-    let store = {
-      ...DEFAULT_STORE,
-      ...(isAdmin ? (JSON.parse(localStorage.getItem("phu_boutique_store") || "null") || {}) : {})
-    };
-    let products = isAdmin
-      ? (JSON.parse(localStorage.getItem("phu_boutique_products") || "null") || DEFAULT_PRODUCTS)
-      : DEFAULT_PRODUCTS;
+    let isAdmin = false;
+    let store = { ...DEFAULT_STORE };
+    let products = [...DEFAULT_PRODUCTS];
     let tempUploadedImage = "";
+    let tempUploadedFile = null;
+    let authSession = null;
+    let authListenerReady = false;
 
     const fmt = (n) => Number(n || 0).toLocaleString("vi-VN") + "đ";
     const getPage = () => {
@@ -762,7 +771,108 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove("show"), 2200);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function updateAdminUI() {
+      document.body.classList.toggle("admin-mode", isAdmin);
+      document.getElementById("adminToggleBtn").textContent = isAdmin ? "🔓" : "🔒";
+      document.getElementById("adminToggleBtn").title = isAdmin ? "Đăng xuất chủ shop" : "Đăng nhập chủ shop";
+    }
+
+    function showLogin() {
+      document.getElementById("loginError").style.display = "none";
+      document.getElementById("loginError").textContent = "";
+      document.getElementById("loginPassword").value = "";
+      overlay.classList.add("open");
+      loginModal.classList.add("open");
+      document.getElementById("loginEmail").focus();
+    }
+
+    function mapProductRow(row) {
+      return {
+        id: row.id,
+        name: row.name,
+        price: Number(row.price || 0),
+        category: row.category || "collab",
+        image: row.image || "",
+        fit: row.fit || "cover",
+        pos: row.pos || "center",
+        zoom: Number(row.zoom) || 100
+      };
+    }
+
+    async function seedDefaultProductsIfNeeded() {
+      // Initial catalog is copied to the shared database once, on the owner's first login.
+      const rows = DEFAULT_PRODUCTS.map(p => ({ ...p }));
+      const { error } = await supabaseClient.from("products").upsert(rows, { onConflict: "id", ignoreDuplicates: true });
+      if (error) throw error;
+    }
+
+    async function loadCloudData() {
+      const [productResult, settingsResult] = await Promise.all([
+        supabaseClient.from("products").select("id,name,price,category,image,fit,pos,zoom,created_at").order("created_at", { ascending: true }),
+        supabaseClient.from("store_settings").select("data").eq("id", "main").maybeSingle()
+      ]);
+
+      if (productResult.error) throw productResult.error;
+      if (settingsResult.error) throw settingsResult.error;
+
+      if ((!productResult.data || productResult.data.length === 0) && isAdmin) {
+        await seedDefaultProductsIfNeeded();
+        const seeded = await supabaseClient.from("products").select("id,name,price,category,image,fit,pos,zoom,created_at").order("created_at", { ascending: true });
+        if (seeded.error) throw seeded.error;
+        products = (seeded.data || []).map(mapProductRow);
+      } else if (productResult.data && productResult.data.length) {
+        products = productResult.data.map(mapProductRow);
+      } else {
+        products = [...DEFAULT_PRODUCTS];
+      }
+
+      store = { ...DEFAULT_STORE, ...((settingsResult.data && settingsResult.data.data) || {}) };
+      renderProfile();
+      renderGrid();
+    }
+
+    async function uploadImage(file, folder) {
+      if (!file) throw new Error("Bạn chưa chọn ảnh.");
+      if (!file.type || !file.type.startsWith("image/")) throw new Error("Tệp đã chọn không phải hình ảnh.");
+      if (file.size > MAX_IMAGE_SIZE) throw new Error("Ảnh vượt quá 10 MB. Vui lòng chọn ảnh nhẹ hơn.");
+      const extFromName = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const ext = extFromName || (file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg");
+      const safeName = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}.${ext}`;
+      const path = `${folder}/${safeName}`;
+      const { data, error } = await supabaseClient.storage.from(IMAGE_BUCKET).upload(path, file, {
+        cacheControl: "3600",
+        upsert: false,
+        contentType: file.type
+      });
+      if (error) throw error;
+      const { data: publicData } = supabaseClient.storage.from(IMAGE_BUCKET).getPublicUrl(data.path);
+      return publicData.publicUrl;
+    }
+
+    async function saveStoreSettings() {
+      const { error } = await supabaseClient.from("store_settings").upsert({
+        id: "main",
+        data: store,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "id" });
+      if (error) throw error;
+    }
+
+    async function saveProductToCloud(item) {
+      const { error } = await supabaseClient.from("products").upsert({
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        category: item.category,
+        image: item.image,
+        fit: item.fit,
+        pos: item.pos,
+        zoom: item.zoom
+      }, { onConflict: "id" });
+      if (error) throw error;
     }
 
     function updatePreview() {
@@ -771,7 +881,6 @@
       const pos = document.getElementById("prodPos").value;
       const zoom = Number(document.getElementById("prodZoom").value) || 100;
       document.getElementById("zoomVal").textContent = zoom + "%";
-
       const img = document.getElementById("previewImg");
       const empty = document.getElementById("previewEmpty");
       if (!src || src === "images/") {
@@ -785,10 +894,7 @@
       img.style.transform = `scale(${zoom / 100})`;
       img.style.display = "block";
       empty.style.display = "none";
-      img.onerror = () => {
-        img.style.display = "none";
-        empty.style.display = "block";
-      };
+      img.onerror = () => { img.style.display = "none"; empty.style.display = "block"; };
     }
 
     function renderProfile() {
@@ -804,7 +910,6 @@
       document.getElementById("bioText").textContent = store.bio;
       document.getElementById("zaloLink").href = store.zalo;
       document.getElementById("igLink").href = store.instagram;
-
       const img = document.getElementById("avatarImg");
       const fb = document.getElementById("avatarFallback");
       if (store.avatar) {
@@ -821,60 +926,52 @@
     function renderGrid() {
       const page = getPage();
       const keyword = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-
-      document.querySelectorAll("#tabNav .tab").forEach(a => {
-        a.classList.toggle("active", a.dataset.page === page);
-      });
-
+      document.querySelectorAll("#tabNav .tab").forEach(a => a.classList.toggle("active", a.dataset.page === page));
       const list = products.filter(p => {
         const matchPage = page === "all" || p.category === page;
         const matchText = !keyword || p.name.toLowerCase().includes(keyword);
         return matchPage && matchText;
       });
-
       const grid = document.getElementById("grid");
-
       const cardsHtml = list.map(p => {
         const fit = p.fit || "cover";
         const pos = p.pos || "center";
         const zoom = (Number(p.zoom) || 100) / 100;
         const imgStyle = `object-fit:${fit}; object-position:${pos}; transform:scale(${zoom});`;
+        const safeId = String(p.id).replace(/[^a-zA-Z0-9_-]/g, "");
         return `
-        <article class="card" ${isAdmin ? `onclick="openEdit('${p.id}')"` : ""}>
-          <div class="thumb">
-            <img src="${p.image}" alt="${p.name}" style="${imgStyle}"
-              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-            <div class="thumb-placeholder" style="display:none;">
-              ${isAdmin ? `Bấm để thêm/đổi ảnh<br/><code>${p.image || "chưa có ảnh"}</code>` : "Đang cập nhật ảnh"}
+          <article class="card" ${isAdmin ? `onclick="openEdit('${safeId}')"` : ""}>
+            <div class="thumb">
+              <img src="${p.image || ""}" alt="${String(p.name || "Sản phẩm").replace(/&/g, "&amp;").replace(/"/g, "&quot;")}" style="${imgStyle}"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+              <div class="thumb-placeholder" style="display:none;">
+                ${isAdmin ? "Bấm để thêm/đổi ảnh" : "Đang cập nhật ảnh"}
+              </div>
+              <span class="badge">${CAT_LABEL[p.category] || p.category}</span>
             </div>
-            <span class="badge">${CAT_LABEL[p.category] || p.category}</span>
-          </div>
-          <div class="card-info">
-            <div class="card-title">${p.name}</div>
-            <div class="card-price">${fmt(p.price)}</div>
-          </div>
-        </article>
-      `;
+            <div class="card-info">
+              <div class="card-title">${String(p.name || "").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>
+              <div class="card-price">${fmt(p.price)}</div>
+            </div>
+          </article>`;
       }).join("");
-
       const addCard = isAdmin ? `
         <button type="button" class="card add-card" onclick="openAdd()">
-          <span style="font-size:1.8rem;">＋</span>
-          <span>Thêm ảnh / mẫu mới</span>
-        </button>
-      ` : "";
-
+          <span style="font-size:1.8rem;">＋</span><span>Thêm ảnh / mẫu mới</span>
+        </button>` : "";
       grid.innerHTML = cardsHtml + addCard;
     }
 
     const overlay = document.getElementById("overlay");
     const modal = document.getElementById("modal");
     const profileModal = document.getElementById("profileModal");
+    const loginModal = document.getElementById("loginModal");
 
     function closeAllModals() {
       overlay.classList.remove("open");
       modal.classList.remove("open");
       profileModal.classList.remove("open");
+      loginModal.classList.remove("open");
     }
 
     function openProfileEdit() {
@@ -897,13 +994,14 @@
       if (!isAdmin) return;
       const page = getPage();
       tempUploadedImage = "";
+      tempUploadedFile = null;
       document.getElementById("modalTitle").textContent = "Thêm ảnh / mẫu mới";
       document.getElementById("prodId").value = "";
       document.getElementById("prodName").value = "";
       document.getElementById("prodPrice").value = "";
       document.getElementById("prodCat").value = page === "all" ? "collab" : page;
       document.getElementById("prodFile").value = "";
-      document.getElementById("prodImage").value = "images/";
+      document.getElementById("prodImage").value = "";
       document.getElementById("prodFit").value = "cover";
       document.getElementById("prodPos").value = "center";
       document.getElementById("prodZoom").value = "100";
@@ -918,13 +1016,14 @@
       const p = products.find(x => x.id === id);
       if (!p) return;
       tempUploadedImage = "";
+      tempUploadedFile = null;
       document.getElementById("modalTitle").textContent = "Chỉnh sửa mẫu";
       document.getElementById("prodId").value = p.id;
       document.getElementById("prodName").value = p.name;
       document.getElementById("prodPrice").value = p.price;
       document.getElementById("prodCat").value = p.category;
       document.getElementById("prodFile").value = "";
-      document.getElementById("prodImage").value = p.image;
+      document.getElementById("prodImage").value = p.image || "";
       document.getElementById("prodFit").value = p.fit || "cover";
       document.getElementById("prodPos").value = p.pos || "center";
       document.getElementById("prodZoom").value = p.zoom || 100;
@@ -934,9 +1033,56 @@
       modal.classList.add("open");
     };
 
-    document.getElementById("exitAdminBtn").onclick = () => {
-      sessionStorage.removeItem("phu_admin");
-      location.reload();
+    document.getElementById("adminToggleBtn").onclick = async () => {
+      if (isAdmin) {
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) toast("Đăng xuất chưa thành công: " + error.message);
+        else toast("Đã đăng xuất chủ shop");
+      } else {
+        showLogin();
+      }
+    };
+
+    document.getElementById("loginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const button = document.getElementById("loginSubmitBtn");
+      const errEl = document.getElementById("loginError");
+      button.disabled = true;
+      button.textContent = "Đang đăng nhập...";
+      errEl.style.display = "none";
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      button.disabled = false;
+      button.textContent = "Đăng nhập";
+      if (error) {
+        errEl.textContent = "Không đăng nhập được. Kiểm tra email và mật khẩu Supabase.";
+        errEl.style.display = "block";
+        return;
+      }
+      if (!data.user || data.user.id !== OWNER_USER_ID) {
+        await supabaseClient.auth.signOut();
+        errEl.textContent = "Tài khoản này không được cấp quyền chủ shop.";
+        errEl.style.display = "block";
+        return;
+      }
+      authSession = data.session;
+      isAdmin = true;
+      updateAdminUI();
+      try {
+        await loadCloudData();
+        closeAllModals();
+        toast("Đăng nhập chủ shop thành công!");
+      } catch (err) {
+        toast("Đăng nhập được nhưng tải dữ liệu lỗi: " + (err.message || "Vui lòng kiểm tra cấu hình Supabase."));
+      }
+    };
+
+    document.getElementById("closeLoginBtn").onclick = closeAllModals;
+    document.getElementById("cancelLoginBtn").onclick = closeAllModals;
+    document.getElementById("exitAdminBtn").onclick = async () => {
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) toast("Đăng xuất chưa thành công: " + error.message);
     };
 
     document.getElementById("openAddBtn").onclick = openAdd;
@@ -948,14 +1094,15 @@
     document.getElementById("cancelProfileBtn").onclick = closeAllModals;
     overlay.onclick = closeAllModals;
     document.getElementById("searchInput").oninput = renderGrid;
-
-    document.getElementById("prodImage").oninput = () => { tempUploadedImage = ""; updatePreview(); };
+    document.getElementById("prodImage").oninput = () => { tempUploadedFile = null; tempUploadedImage = ""; updatePreview(); };
     document.getElementById("prodFit").onchange = updatePreview;
     document.getElementById("prodPos").onchange = updatePreview;
     document.getElementById("prodZoom").oninput = updatePreview;
 
-    document.getElementById("profileForm").onsubmit = (e) => {
+    document.getElementById("profileForm").onsubmit = async (e) => {
       e.preventDefault();
+      if (!isAdmin) return;
+      const oldStore = { ...store };
       store = {
         ...store,
         name: document.getElementById("inStoreName").value.trim(),
@@ -969,77 +1116,98 @@
         zalo: document.getElementById("inZalo").value.trim() || "https://zalo.me/",
         instagram: document.getElementById("inIg").value.trim() || "https://instagram.com/"
       };
-      localStorage.setItem("phu_boutique_store", JSON.stringify(store));
-      renderProfile();
-      closeAllModals();
-      toast("Đã lưu thông tin shop");
+      try {
+        await saveStoreSettings();
+        renderProfile();
+        closeAllModals();
+        toast("Đã lưu thông tin shop lên mạng!");
+      } catch (err) {
+        store = oldStore;
+        toast("Không lưu được thông tin: " + (err.message || "Kiểm tra quyền Supabase."));
+      }
     };
 
     document.getElementById("prodFile").onchange = (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        tempUploadedImage = reader.result;
-        document.getElementById("prodImage").value = "images/" + file.name;
-        updatePreview();
-      };
-      reader.readAsDataURL(file);
+      if (!file.type.startsWith("image/")) { toast("Vui lòng chọn tệp hình ảnh."); e.target.value = ""; return; }
+      if (file.size > MAX_IMAGE_SIZE) { toast("Ảnh tối đa 10 MB."); e.target.value = ""; return; }
+      tempUploadedFile = file;
+      if (tempUploadedImage.startsWith("blob:")) URL.revokeObjectURL(tempUploadedImage);
+      tempUploadedImage = URL.createObjectURL(file);
+      document.getElementById("prodImage").value = "";
+      updatePreview();
     };
 
-    document.getElementById("prodForm").onsubmit = (e) => {
+    document.getElementById("prodForm").onsubmit = async (e) => {
       e.preventDefault();
+      if (!isAdmin) return;
+      const submitButton = document.querySelector('#prodForm button[type="submit"]');
+      submitButton.disabled = true;
+      submitButton.textContent = "Đang lưu...";
       const id = document.getElementById("prodId").value;
-      const chosenImg = tempUploadedImage || document.getElementById("prodImage").value.trim();
-      const item = {
-        id: id || "p" + Date.now(),
-        name: document.getElementById("prodName").value.trim(),
-        price: Number(document.getElementById("prodPrice").value) || 0,
-        category: document.getElementById("prodCat").value,
-        image: chosenImg,
-        fit: document.getElementById("prodFit").value,
-        pos: document.getElementById("prodPos").value,
-        zoom: Number(document.getElementById("prodZoom").value) || 100
-      };
-      if (id) products = products.map(p => p.id === id ? item : p);
-      else products.push(item);
-
       try {
-        localStorage.setItem("phu_boutique_products", JSON.stringify(products));
-      } catch {
-        toast("Ảnh quá nặng để lưu tạm trên trình duyệt!");
+        let chosenImg = document.getElementById("prodImage").value.trim();
+        if (tempUploadedFile) {
+          chosenImg = await uploadImage(tempUploadedFile, "products");
+        }
+        if (!chosenImg) throw new Error("Vui lòng chọn ảnh hoặc nhập đường dẫn ảnh.");
+        const item = {
+          id: id || "p" + Date.now(),
+          name: document.getElementById("prodName").value.trim(),
+          price: Number(document.getElementById("prodPrice").value) || 0,
+          category: document.getElementById("prodCat").value,
+          image: chosenImg,
+          fit: document.getElementById("prodFit").value,
+          pos: document.getElementById("prodPos").value,
+          zoom: Number(document.getElementById("prodZoom").value) || 100
+        };
+        await saveProductToCloud(item);
+        if (id) products = products.map(p => p.id === id ? item : p);
+        else products.push(item);
+        renderProfile();
+        renderGrid();
+        closeAllModals();
+        toast("Đã lưu sản phẩm và ảnh online!");
+      } catch (err) {
+        toast("Không lưu được: " + (err.message || "Kiểm tra kết nối và quyền Supabase."));
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Lưu";
       }
-      renderProfile();
-      renderGrid();
-      closeAllModals();
-      toast("Đã lưu mẫu sản phẩm");
     };
 
-    document.getElementById("deleteBtn").onclick = () => {
+    document.getElementById("deleteBtn").onclick = async () => {
+      if (!isAdmin) return;
       const id = document.getElementById("prodId").value;
+      if (!id || !confirm("Bạn chắc chắn muốn xóa sản phẩm này?")) return;
+      const { error } = await supabaseClient.from("products").delete().eq("id", id);
+      if (error) { toast("Không xóa được: " + error.message); return; }
       products = products.filter(p => p.id !== id);
-      localStorage.setItem("phu_boutique_products", JSON.stringify(products));
       renderProfile();
       renderGrid();
       closeAllModals();
-      toast("Đã xóa mẫu");
+      toast("Đã xóa sản phẩm trên website!");
     };
 
     document.getElementById("avatarWrap").onclick = () => {
-      if (!isAdmin) return;
-      document.getElementById("avatarFile").click();
+      if (isAdmin) document.getElementById("avatarFile").click();
     };
-    document.getElementById("avatarFile").onchange = (e) => {
+    document.getElementById("avatarFile").onchange = async (e) => {
       const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        store.avatar = reader.result;
-        try { localStorage.setItem("phu_boutique_store", JSON.stringify(store)); } catch {}
+      if (!file || !isAdmin) return;
+      try {
+        const url = await uploadImage(file, "shop");
+        const oldAvatar = store.avatar;
+        store = { ...store, avatar: url };
+        await saveStoreSettings();
         renderProfile();
-        toast("Đã đổi ảnh đại diện");
-      };
-      reader.readAsDataURL(file);
+        toast("Đã cập nhật ảnh cửa hàng online!");
+      } catch (err) {
+        toast("Không tải được ảnh: " + (err.message || "Kiểm tra quyền Storage."));
+      } finally {
+        e.target.value = "";
+      }
     };
 
     document.getElementById("copyConfigBtn").onclick = async () => {
@@ -1052,9 +1220,43 @@
       }
     };
 
+    async function initializeApp() {
+      try {
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) throw error;
+        authSession = data.session;
+        isAdmin = !!(authSession && authSession.user && authSession.user.id === OWNER_USER_ID);
+        if (authSession && !isAdmin) {
+          await supabaseClient.auth.signOut();
+          authSession = null;
+        }
+        updateAdminUI();
+        await loadCloudData();
+      } catch (err) {
+        console.error("Supabase initialization failed:", err);
+        store = { ...DEFAULT_STORE };
+        products = [...DEFAULT_PRODUCTS];
+        renderProfile();
+        renderGrid();
+        toast("Chưa tải được dữ liệu online. Kiểm tra SQL và cấu hình Supabase.");
+      }
+
+      if (!authListenerReady) {
+        authListenerReady = true;
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+          authSession = session;
+          const nextAdmin = !!(session && session.user && session.user.id === OWNER_USER_ID);
+          isAdmin = nextAdmin;
+          updateAdminUI();
+          if (!nextAdmin) {
+            setTimeout(() => { loadCloudData().catch(err => console.error(err)); }, 0);
+          }
+        });
+      }
+    }
+
     window.addEventListener("hashchange", renderGrid);
-    renderProfile();
-    renderGrid();
+    initializeApp();
   </script>
 </body>
 </html>
